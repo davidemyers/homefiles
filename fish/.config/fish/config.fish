@@ -48,8 +48,8 @@ if status is-interactive
             else if test "$TERM" = xterm-256color
                 if command -q btop
                     # Work around color problems with btop.
-                    # This is necessary when using Shelly (iOS) or Terminal (macOS).
-                    # Not needed for Ghostty (macOS) or tmux (Linux).
+                    # This is necessary when using Shelly (iOS).
+                    # Not needed for Ghostty or Rex (macOS), or tmux (Linux).
                     function btop --description 'Run btop with the "low color" option'
                         command btop --low-color $argv
                     end
@@ -65,8 +65,10 @@ if status is-interactive
 
             # If the console is on a JetKVM, change the system font if
             # ~/.console-setup exists.
-            if status is-login; and path is ~/.console-setup; and test "$(tty)" = /dev/tty1; and lsusb -d 1d6b:0104 &>/dev/null
-                setupcon -f
+            if status is-login; and path is ~/.console-setup; and test "$(tty)" = /dev/tty1
+                if lsusb -d 1d6b:0104 &>/dev/null; or lsusb -d 399b:0001 &>/dev/null
+                    setupcon -f
+                end
             end
 
             # I prefer 24-hour time on a server.
